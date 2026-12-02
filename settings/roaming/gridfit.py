@@ -433,7 +433,7 @@ def public__gridfit(wl, flux, ivar, initial = {}, phot = {}, separate_redshift =
         notify('Starting iteration {}'.format(n_iter + 1))
 
         best_redshift = [redshift[arm][0] for arm in wl][np.argmin([redshift[arm][1] for arm in wl])]
-        settings['mask'] = settings['masks']['rest'] + (np.array(settings['masks']['lab']) / (1 + best_redshift * 1e3 / scp.constants.c)).tolist()
+        settings['mask'] = settings['masks']['lab'] + (np.array(settings['masks']['rest']) * (1 + best_redshift * 1e3 / scp.constants.c)).tolist()
         rest_wl = {arm: wl[arm] / (1 + redshift[arm][0] * 1e3 / scp.constants.c) for arm in wl}
         main__flush_convolution_weights_cache()
 
@@ -470,7 +470,7 @@ def public__gridfit(wl, flux, ivar, initial = {}, phot = {}, separate_redshift =
     # Evaluate the final uncertainties in best-fit parameters
     notify('Calculating covariance matrix...')
     best_redshift = [redshift[arm][0] for arm in wl][np.argmin([redshift[arm][1] for arm in wl])]
-    settings['mask'] = settings['masks']['rest'] + (np.array(settings['masks']['lab']) / (1 + best_redshift * 1e3 / scp.constants.c)).tolist()
+    settings['mask'] = settings['masks']['lab'] + (np.array(settings['masks']['rest']) * (1 + best_redshift * 1e3 / scp.constants.c)).tolist()
     rest_wl = {arm: wl[arm] / (1 + redshift[arm][0] * 1e3 / scp.constants.c) for arm in wl}
     main__flush_convolution_weights_cache()
     fit = main__chemfit(rest_wl, flux, ivar, initial = {**result, 'redshift': 0}, method = 'jac')
